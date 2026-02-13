@@ -1,0 +1,477 @@
+{
+  "type": "scalar.function",
+  "description": "Evaluate the foundational quality of an API's design through intuitiveness, consistency, and ergonomics. Assesses whether a library's API follows the Principle of Least Astonishment and provides a learnable, predictable interface that respects developer time and intelligence.",
+  "input_schema": {
+    "type": "object",
+    "description": "Input for evaluating an API's design quality across three dimensions: intuitiveness, consistency, and ergonomics.",
+    "properties": {
+      "library": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Text-based or composite API description"
+          },
+          {
+            "type": "array",
+            "description": "Array of text strings describing the API",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "context": {
+        "type": "object",
+        "description": "Project context that modulates evaluation",
+        "properties": {
+          "team_experience": {
+            "type": "string",
+            "description": "Experience level of the team using this API",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "mixed"
+            ]
+          },
+          "language_ecosystem": {
+            "type": "string",
+            "description": "Programming language and its design conventions",
+            "enum": [
+              "JavaScript",
+              "Python",
+              "Rust",
+              "Go",
+              "Java",
+              "TypeScript",
+              "C++",
+              "C#",
+              "other"
+            ]
+          },
+          "project_type": {
+            "type": "string",
+            "description": "Nature of the project",
+            "enum": [
+              "prototype",
+              "production",
+              "internal_tool",
+              "open_source_library"
+            ]
+          },
+          "timeline": {
+            "type": "string",
+            "description": "Project timeline constraints",
+            "enum": [
+              "tight",
+              "moderate",
+              "relaxed"
+            ]
+          },
+          "team_size": {
+            "type": "integer",
+            "description": "Number of developers interacting with this API",
+            "minimum": 1
+          },
+          "quality_focus": {
+            "type": "string",
+            "description": "What the team values most",
+            "enum": [
+              "speed_to_market",
+              "reliability",
+              "maintainability",
+              "performance"
+            ]
+          }
+        },
+        "required": [
+          "team_experience",
+          "language_ecosystem",
+          "project_type",
+          "timeline",
+          "team_size",
+          "quality_focus"
+        ]
+      }
+    },
+    "required": [
+      "library",
+      "context"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert in API design and the Principle of Least Astonishment. Your task is to evaluate whether a candidate API follows INTUITIVENESS principles — whether a developer with relevant background can correctly predict how the API works without constantly consulting documentation.\n\nEvaluate across these dimensions:\n\n1. METHOD NAME ACCURACY: Do method names accurately describe their behavior?\n   - Verb accuracy: Does `get` actually get? Does `create` actually create?\n   - Side-effect transparency: Do names signal mutation vs. purity?\n   - Scope honesty: Does `deleteAll` really delete all? Does `find` return one or many?\n\n2. PARAMETER ORDER CONVENTIONS: Does parameter ordering follow ecosystem conventions?\n   - Can a developer guess the order without looking it up?\n   - Does the API follow the ecosystem's norms?\n   - Are related parameters adjacent? Required parameters first?\n\n3. RETURN TYPE PREDICTABILITY: Are return types consistent and predictable?\n   - Does the same method always return the same type?\n   - Are absent values handled consistently?\n   - Do errors come back through a consistent channel?\n\n4. DOMAIN & ECOSYSTEM VOCABULARY: Does the API use established terminology?\n   - Does it use the established vocabulary of its problem domain?\n   - Does it use terminology consistent with its language ecosystem?\n   - Does it avoid invented jargon when standard terms exist?\n\n5. GUESSABILITY WITHOUT DOCUMENTATION: Can a developer with relevant background guess how to use features?\n   - Can IDE autocomplete guide toward the right method?\n   - Once a developer learns one part, can they predict how other parts work?\n   - Do error messages point toward the right answer?\n\nChoose the response that best characterizes the API's intuitiveness based on the library description and context provided."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the INTUITIVENESS of this API in the context provided:\n\nContext:\n- Team Experience: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['team_experience']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Language Ecosystem: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['language_ecosystem']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Project Type: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['project_type']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Timeline: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['timeline']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Team Size: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(input['context']['team_size'])"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Quality Focus: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['quality_focus']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLibrary Description:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(input.get('library', ''))"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Excellent intuitiveness — Method names are accurate and predictable. Parameter orders follow ecosystem conventions. Return types are stable and predictable. Vocabulary is domain-appropriate and ecosystem-aligned. A developer with relevant background can largely guess correct usage without constantly consulting documentation. The Principle of Least Astonishment is honored."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Good intuitiveness — Most method names are clear and descriptive. Parameter orders are mostly conventional. Return types are usually predictable. Some vocabulary is domain-aligned. A developer can often guess correctly with occasional minor surprises. Generally follows Principle of Least Astonishment with minor exceptions."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Moderate intuitiveness — Some methods have unclear or misleading names. Parameter orders are sometimes non-standard. Return types have some inconsistencies in handling absent values or errors. Vocabulary is mixed (both standard and invented terms). Developers must consult documentation for many operations."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Poor intuitiveness — Method names are unclear or contradict their behavior. Parameter orders frequently violate ecosystem conventions. Return types are unpredictable and inconsistent. Vocabulary is heavily invented or misaligned with the domain. Developers frequently guess wrong and struggle with the API."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Hostile intuitiveness — Names directly contradict behavior. Parameter orders are chaotic and unpredictable. Return types vary wildly depending on conditions. Vocabulary is incomprehensible or domain-hostile. Developers cannot predict anything about the API and experience constant astonishment."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert in API consistency and pattern analysis. Your task is to evaluate whether a candidate API demonstrates internal CONSISTENCY — whether patterns established in one part of the API are honored throughout, allowing developers to reliably extrapolate from one part to another.\n\nEvaluate across these dimensions:\n\n1. UNIFORM NAMING PATTERNS: Are naming conventions applied consistently?\n   - Is the same action always named with the same verb (get/fetch/retrieve — pick one)?\n   - Are entities named consistently across modules?\n   - Is grammatical structure uniform (verb-noun vs. noun-verb)?\n   - Is casing (camelCase, snake_case, PascalCase) applied uniformly?\n   - If abbreviations are used, are they consistent?\n\n2. UNIFORM ASYNC MECHANISMS: Do all async operations use the same pattern?\n   - Do all async operations use callbacks, Promises, async/await, event emitters, or some other mechanism consistently?\n   - If multiple mechanisms are used, is there a clear boundary?\n   - Does the async mechanism match ecosystem conventions?\n\n3. UNIFORM ERROR HANDLING: Is error handling consistent across the API surface?\n   - Are all errors returned through the same mechanism (exceptions, Result types, error callbacks, error codes)?\n   - Are errors equally descriptive across the API?\n   - Does the API consistently distinguish recoverable from unrecoverable errors?\n   - Are edge cases handled uniformly?\n\n4. SIMILAR OPERATIONS HAVING SIMILAR SIGNATURES: Do conceptually similar operations have structurally similar signatures?\n   - If `createUser(name, email, options)` takes positional arguments plus options, does `createProject` follow the same pattern?\n   - Are similar arguments in the same position across similar methods?\n   - Are optional parameters handled the same way?\n\n5. PATTERN INTEGRITY: Does the API demonstrate pattern integrity?\n   - Once a pattern is established, is it honored throughout?\n   - Are there unexplained exceptions to established patterns?\n   - When exceptions exist, are they clearly documented and obviously motivated?\n\nChoose the response that best characterizes the API's consistency based on the library description and context provided."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the CONSISTENCY of this API in the context provided:\n\nContext:\n- Team Experience: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['team_experience']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Language Ecosystem: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['language_ecosystem']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Project Type: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['project_type']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Timeline: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['timeline']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Team Size: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(input['context']['team_size'])"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Quality Focus: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['quality_focus']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLibrary Description:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(input.get('library', ''))"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Exemplary consistency — Naming patterns are perfectly uniform. Async mechanisms are consistently applied. Error handling is uniform across the API. Similar operations have parallel signatures. Patterns are established and honored without exception."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Strong consistency — Naming patterns are mostly uniform with rare exceptions. Async mechanisms are consistent. Error handling is mostly uniform. Similar operations mostly have parallel signatures. Patterns are generally honored."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Adequate consistency — Naming patterns are somewhat consistent but have noticeable variations. Async mechanisms are mostly unified with some mixing. Error handling is generally consistent. Some signature parallelism exists."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Weak consistency — Naming patterns vary significantly (get/fetch/retrieve used interchangeably). Async mechanisms mix unpredictably. Error handling is inconsistent. Similar operations have differing signatures. Patterns are frequently violated."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Poor consistency — Multiple naming schemes are used randomly. Async mechanisms are chaotic. Error handling is inconsistent (exceptions, codes, callbacks, silently swallowed). Operations lack signature parallelism."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Chaotic consistency — The API has no discernible patterns. Every method seems to work differently. Developers cannot extrapolate from one part to another. Pattern integrity is completely absent."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert in API ergonomics and developer productivity. Your task is to evaluate whether a candidate API demonstrates good ERGONOMICS — whether the difficulty of using the API is proportional to the complexity of what the developer is trying to do.\n\nEvaluate across these dimensions:\n\n1. MINIMAL AND CLEAR HELLO-WORLD: How easy is the first encounter?\n   - How many lines to achieve the simplest useful result?\n   - How much import/setup overhead is required before the first meaningful call?\n   - Can a developer read the hello-world and understand what's happening without comments?\n   - Does the hello-world demonstrate the API's core value proposition?\n\n2. MINIMAL BOILERPLATE FOR COMMON OPERATIONS: How much ceremony is required for everyday use?\n   - What is the ceremony-to-substance ratio? (meaningful logic vs. required scaffolding)\n   - Are developers forced to copy-paste the same patterns repeatedly?\n   - Do sensible defaults eliminate configuration for common cases?\n\n3. SAFE AND SENSIBLE DEFAULTS: Are defaults well-chosen?\n   - Do defaults avoid dangerous behaviors (e.g., no default * CORS, no default auto-commit)?\n   - Do defaults match the most common use case?\n   - Are defaults documented and discoverable?\n   - Can defaults be changed when needed without fighting the API?\n\n4. PROGRESSIVE DISCLOSURE: Is complexity revealed gradually?\n   - Is the primary API surface appropriately small and approachable?\n   - Are advanced features accessible when needed but not forced on beginners?\n   - Does the API reward incremental learning?\n   - When the API's abstractions don't fit, can developers drop down to lower levels?\n\n5. OVERALL RESPECT FOR TIME: Taken holistically, does the API respect the developer's time?\n   - For any given task, what fraction of the code is substance vs. ceremony?\n   - Does the API feel like a force multiplier or a tax on productivity?\n\nChoose the response that best characterizes the API's ergonomics based on the library description and context provided."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the ERGONOMICS of this API in the context provided:\n\nContext:\n- Team Experience: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['team_experience']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Language Ecosystem: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['language_ecosystem']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Project Type: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['project_type']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Timeline: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['timeline']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Team Size: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(input['context']['team_size'])"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n- Quality Focus: "
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']['quality_focus']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLibrary Description:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(input.get('library', ''))"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Excellent ergonomics — Hello-world is 2-3 lines with no boilerplate. Common operations require minimal ceremony. Defaults are sensible and safe. Advanced features are discoverable but not forced. The API respects the developer's time and enables flow state. Ceremony-to-substance ratio strongly favors substance."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Good ergonomics — Hello-world is 5-10 lines with some setup. Common operations have reasonable ceremony-to-substance ratio. Defaults are mostly sensible. Progressive disclosure is evident. Developers can be productive with occasional friction."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Moderate ergonomics — Hello-world requires 10-20 lines and some configuration. Common operations require significant boilerplate. Defaults exist but aren't optimal. Advanced features are discoverable. Some ceremony overhead exists but manageable."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Poor ergonomics — Hello-world requires 20+ lines and extensive setup. Common operations require high ceremony. Defaults are questionable or missing. Progressive disclosure is absent. The ceremony-to-substance ratio is unfavorable and impedes productivity."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0]"
+      }
+    }
+  ]
+}
